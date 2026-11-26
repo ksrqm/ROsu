@@ -4,6 +4,8 @@
 #include "src/core/ReplayParser.h"
 
 #include <cassert>
+#include <stdexcept>
+#include <string>
 
 static ReplayHeader loadTestReplay()
 {
