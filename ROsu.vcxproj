@@ -139,6 +139,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\core\FileUtils\osrLoader.cpp" />
+    <ClCompile Include="src\core\LZMA\LZMAdecompression.cpp" />
     <ClCompile Include="src\core\ReplayParser.cpp" />
     <ClCompile Include="src\GUI\AppWindow.cpp" />
     <ClCompile Include="src\GUI\components\DragAndDrop\DragAndDrop.cpp" />
@@ -151,6 +152,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\FileUtils\osrLoader.h" />
+    <ClInclude Include="src\core\LZMA\LZMAdecompression.h" />
     <ClInclude Include="src\core\ReplayHeader.h" />
     <ClInclude Include="src\core\ReplayParser.h" />
     <ClInclude Include="src\GUI\AppWindow.h" />
