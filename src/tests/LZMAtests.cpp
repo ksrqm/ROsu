@@ -54,7 +54,7 @@ static void lzma_absurd_size()
     assert(thrown);
 }
 
-void run_replay_header_tests()
+void run_lzma_tests()
 {
     lzma_real_replay();
     lzma_empty_input();

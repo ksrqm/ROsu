@@ -152,7 +152,7 @@ static void replay_header_length_too_big()
     assert(thrown);
 }
 
-void run_lzma_tests()
+void run_replay_header_tests()
 {
     replay_header_reading();
     replay_header_truncated();
