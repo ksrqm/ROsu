@@ -147,6 +147,7 @@
     <ClCompile Include="src\GUI\Theme\Theme.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\tests\FileChecks\FileChecker.cpp" />
+    <ClCompile Include="src\tests\LZMAtests.cpp" />
     <ClCompile Include="src\tests\ReplayHeadertests.cpp" />
     <ClCompile Include="src\tests\tests.cpp" />
   </ItemGroup>

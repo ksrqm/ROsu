@@ -46,7 +46,7 @@ std::string LZMAdecompression(const std::vector<uint8_t>& compressedData)
 
 
 	lzma_ret ret = lzma_code(&strm, LZMA_FINISH);
-	if (ret != LZMA_STREAM_END && !(ret == LZMA_OK && strm.avail_out == 0)) {
+	if (ret != LZMA_STREAM_END || strm.avail_out != 0) {
 		throw std::runtime_error("LZMA decompression failed");
 	}
 

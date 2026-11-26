@@ -3,18 +3,17 @@
 #include "src/core/BinaryReader.h"
 #include "src/core/ReplayParser.h"
 
+
 #include <cassert>
 #include <iostream>
 #include <string>
 #include <vector>
 #include <stdexcept>
 
-// Kazda funkcja testowa sprawdza jedna rzecz.
-// Gdy dodasz BinaryReader, testy dopisuj tutaj (np. test_read_int_little_endian).
 
 static void test_sanity()
 {
-    assert(1 + 1 == 2); // test startowy: potwierdza, ze mechanizm testow dziala
+    assert(1 + 1 == 2);
 }
 
 
@@ -85,8 +84,6 @@ static void bytes_too_many()
 
 int run_all_tests()
 {
-    // UWAGA: w konfiguracji Release assert() jest wylaczony (NDEBUG),
-    // wiec testy uruchamiaj w Debug.
     test_sanity();
 
     byte_reading();
@@ -98,6 +95,8 @@ int run_all_tests()
     bytes_too_many();
 
     run_replay_header_tests();
+
+    run_lzma_tests();
 
     std::cout << "All tests passed.\n";
     return 0;
