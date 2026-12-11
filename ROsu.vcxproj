@@ -142,6 +142,7 @@
     <ClCompile Include="src\core\FrameData\FrameParser.cpp" />
     <ClCompile Include="src\core\LZMA\LZMAdecompression.cpp" />
     <ClCompile Include="src\core\RenderSettings\RenderSettings.cpp" />
+    <ClCompile Include="src\core\RenderSettings\RenderSettingsStore.cpp" />
     <ClCompile Include="src\core\ReplayParser.cpp" />
     <ClCompile Include="src\GUI\AppWindow.cpp" />
     <ClCompile Include="src\GUI\components\DragAndDrop\DragAndDrop.cpp" />
@@ -160,6 +161,7 @@
     <ClInclude Include="src\core\FrameData\FrameParser.h" />
     <ClInclude Include="src\core\LZMA\LZMAdecompression.h" />
     <ClInclude Include="src\core\RenderSettings\RenderSettings.h" />
+    <ClInclude Include="src\core\RenderSettings\RenderSettingsStore.h" />
     <ClInclude Include="src\core\ReplayHeader.h" />
     <ClInclude Include="src\core\ReplayParser.h" />
     <ClInclude Include="src\GUI\AppWindow.h" />

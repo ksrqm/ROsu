@@ -6,56 +6,66 @@
 #include <string_view>
 
 enum class VideoEncoder : std::uint8_t {
-	X264,
-	X265,
-	NvencH264,
-	NvencHevc,
-	QsvH264,
-	AmfH264,
+    X264,
+    X265,
+    NvencH264,
+    NvencHevc,
+    QsvH264,
+    AmfH264,
 };
 
-constexpr std::string_view to_ffmpeg_encoder(VideoEncoder encoder) noexcept {
-	switch (encoder) {
-	case VideoEncoder::X264:      return "libx264";
-	case VideoEncoder::X265:      return "libx265";
-	case VideoEncoder::NvencH264: return "h264_nvenc";
-	case VideoEncoder::NvencHevc: return "hevc_nvenc";
-	case VideoEncoder::QsvH264:   return "h264_qsv";
-	case VideoEncoder::AmfH264:   return "h264_amf";
-	}
-	return "libx264";
+[[nodiscard]] constexpr std::string_view to_ffmpeg_encoder(VideoEncoder encoder) noexcept {
+    switch (encoder) {
+    case VideoEncoder::X264:      return "libx264";
+    case VideoEncoder::X265:      return "libx265";
+    case VideoEncoder::NvencH264: return "h264_nvenc";
+    case VideoEncoder::NvencHevc: return "hevc_nvenc";
+    case VideoEncoder::QsvH264:   return "h264_qsv";
+    case VideoEncoder::AmfH264:   return "h264_amf";
+    }
+    return "libx264";
 }
 
-constexpr std::string_view to_display_name(VideoEncoder encoder) noexcept {
-	switch (encoder) {
-	case VideoEncoder::X264:      return "x264";
-	case VideoEncoder::X265:      return "x265";
-	case VideoEncoder::NvencH264: return "NVENC H.264";
-	case VideoEncoder::NvencHevc: return "NVENC HEVC";
-	case VideoEncoder::QsvH264:   return "QSV H.264";
-	case VideoEncoder::AmfH264:   return "AMF H.264";
-	}
-	return "x264";
+[[nodiscard]] constexpr VideoEncoder video_encoder_from_string(std::string_view value) noexcept {
+    if (value == "libx264" || value == "x264") return VideoEncoder::X264;
+    if (value == "libx265" || value == "x265") return VideoEncoder::X265;
+    if (value == "h264_nvenc")                 return VideoEncoder::NvencH264;
+    if (value == "hevc_nvenc")                 return VideoEncoder::NvencHevc;
+    if (value == "h264_qsv")                   return VideoEncoder::QsvH264;
+    if (value == "h264_amf")                   return VideoEncoder::AmfH264;
+    return VideoEncoder::X264;
+}
+
+[[nodiscard]] constexpr std::string_view to_display_name(VideoEncoder encoder) noexcept {
+    switch (encoder) {
+    case VideoEncoder::X264:      return "x264";
+    case VideoEncoder::X265:      return "x265";
+    case VideoEncoder::NvencH264: return "NVENC H.264";
+    case VideoEncoder::NvencHevc: return "NVENC HEVC";
+    case VideoEncoder::QsvH264:   return "QSV H.264";
+    case VideoEncoder::AmfH264:   return "AMF H.264";
+    }
+    return "x264";
 }
 
 struct RenderSettings {
     // Looks
-    float cursor_size = 1.0f;            
-    float background_dim = 0.7f;
+    float cursor_size = 1.0f;
+    float background_dim = 0.70f;
     std::filesystem::path skin_path{};
     bool enable_storyboard = true;
     bool enable_video = false;
 
     // Motion blur
     bool motionblur_cursor = true;
-    float motionblur_cursor_strength = 0.5f;
-    bool motionblur_approachcircle = true;
-    float motionblur_approachcircle_strength = 0.5f;
+    float motionblur_cursor_strength = 0.50f;
+    bool motion_blur_approachcircle = true;
+    float motionblur_approachcircle_strength = 0.50f;
 
     // Volume
-    float master_volume = 0.8f;
-    float music_volume = 0.8f;
-    float hitsound_volume = 0.8f;
+    float master_volume = 0.80f;
+    float music_volume = 0.80f;
+    float hitsound_volume = 0.80f;
 
     // Export
     VideoEncoder encoder = VideoEncoder::X264;
@@ -65,11 +75,11 @@ struct RenderSettings {
     int crf = 18;
     std::filesystem::path output_path{};
 
-    constexpr float effective_music_volume() const noexcept {
+    [[nodiscard]] constexpr float effective_music_volume() const noexcept {
         return master_volume * music_volume;
     }
 
-    constexpr float effective_hitsound_volume() const noexcept {
+    [[nodiscard]] constexpr float effective_hitsound_volume() const noexcept {
         return master_volume * hitsound_volume;
     }
 

@@ -2,7 +2,7 @@
 
 #include "src/core/BinaryReader.h"
 #include "src/core/ReplayParser.h"
-#include "src/core/RendererSettings/RendererSettings.h"
+#include "src/core/RenderSettings/RenderSettings.h"
 
 
 #include <cassert>
@@ -92,11 +92,11 @@ static void render_settings_sanitized()
 
     RenderSettings r = sanitized(s);
     assert(r.cursor_size == 2.0f);
-    assert(r.width == 1920);          // zaokraglone do parzystej
+    assert(r.width == 1920);
     assert(r.fps == 1);
     assert(r.master_volume == 0.0f);
 
-    assert(sanitized(RenderSettings{}) == RenderSettings{});  // domyslne sa juz poprawne
+    assert(sanitized(RenderSettings{}) == RenderSettings{});
     assert(RenderSettings{}.effective_music_volume() == 0.8f * 0.8f);
 }
 
