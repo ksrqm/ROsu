@@ -139,6 +139,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\core\FileUtils\osrLoader.cpp" />
+    <ClCompile Include="src\core\FrameData\FrameParser.cpp" />
     <ClCompile Include="src\core\LZMA\LZMAdecompression.cpp" />
     <ClCompile Include="src\core\ReplayParser.cpp" />
     <ClCompile Include="src\GUI\AppWindow.cpp" />
@@ -153,6 +154,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\FileUtils\osrLoader.h" />
+    <ClInclude Include="src\core\FrameData\Frame.h" />
+    <ClInclude Include="src\core\FrameData\FrameParser.h" />
     <ClInclude Include="src\core\LZMA\LZMAdecompression.h" />
     <ClInclude Include="src\core\ReplayHeader.h" />
     <ClInclude Include="src\core\ReplayParser.h" />
