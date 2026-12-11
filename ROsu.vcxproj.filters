@@ -57,9 +57,6 @@
     <ClCompile Include="src\tests\FrameParsertests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\core\RenderSettings\RenderSettings.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\FileUtils\osrLoader.h">

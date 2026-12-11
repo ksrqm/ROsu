@@ -1,9 +1,8 @@
-#include "tests.h"
+#include "src/tests/tests.h"
 
 #include "src/core/BinaryReader.h"
 #include "src/core/ReplayParser.h"
 #include "src/core/RenderSettings/RenderSettings.h"
-#include "src/tests/RenderSettingstests.cpp"
 
 #include <cassert>
 #include <iostream>

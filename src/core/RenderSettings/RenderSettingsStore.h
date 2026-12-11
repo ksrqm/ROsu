@@ -1,6 +1,6 @@
 #pragma once
 
-#include "src/core/RenderSettings/RenderSettingsStore.h"
+#include "src/core/RenderSettings/RenderSettings.h"
 
 #include <filesystem>
 #include <string>

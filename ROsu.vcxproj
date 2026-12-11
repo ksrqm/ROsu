@@ -141,7 +141,6 @@
     <ClCompile Include="src\core\FileUtils\osrLoader.cpp" />
     <ClCompile Include="src\core\FrameData\FrameParser.cpp" />
     <ClCompile Include="src\core\LZMA\LZMAdecompression.cpp" />
-    <ClCompile Include="src\core\RenderSettings\RenderSettings.cpp" />
     <ClCompile Include="src\core\RenderSettings\RenderSettingsStore.cpp" />
     <ClCompile Include="src\core\ReplayParser.cpp" />
     <ClCompile Include="src\GUI\AppWindow.cpp" />
