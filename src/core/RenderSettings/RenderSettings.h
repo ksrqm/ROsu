@@ -59,7 +59,7 @@ struct RenderSettings {
     // Motion blur
     bool motionblur_cursor = true;
     float motionblur_cursor_strength = 0.50f;
-    bool motion_blur_approachcircle = true;
+    bool motionblur_approachcircle = true;
     float motionblur_approachcircle_strength = 0.50f;
 
     // Volume

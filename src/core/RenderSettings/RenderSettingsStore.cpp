@@ -1,4 +1,4 @@
-#include "src/core/RenderSettings/SettingsStorage.h"
+#include "src/core/RenderSettings/RenderSettingsStore.h"
 
 #include <cstdlib>
 #include <exception>
@@ -56,23 +56,25 @@ namespace SettingsStorage {
         const RenderSettings s = sanitized(raw);
 
         const json j = {
-            {"version",              kSettingsFormatVersion},
-            {"cursor_size",          s.cursor_size},
-            {"background_dim",       s.background_dim},
-            {"skin_path",            path_to_utf8(s.skin_path)},
-            {"enable_storyboard",    s.enable_storyboard},
-            {"enable_video",         s.enable_video},
-            {"motion_blur_enabled",  s.motion_blur_enabled},
-            {"motion_blur_strength", s.motion_blur_strength},
-            {"master_volume",        s.master_volume},
-            {"music_volume",         s.music_volume},
-            {"hitsound_volume",      s.hitsound_volume},
-            {"encoder",              to_ffmpeg_encoder(s.encoder)},
-            {"width",                s.width},
-            {"height",               s.height},
-            {"fps",                  s.fps},
-            {"crf",                  s.crf},
-            {"output_path",          path_to_utf8(s.output_path)},
+            {"version",                             kSettingsFormatVersion},
+            {"cursor_size",                         s.cursor_size},
+            {"background_dim",                      s.background_dim},
+            {"skin_path",                           path_to_utf8(s.skin_path)},
+            {"enable_storyboard",                   s.enable_storyboard},
+            {"enable_video",                        s.enable_video},
+            {"motionblur_cursor",                   s.motionblur_cursor},
+            {"motionblur_cursor_strength",          s.motionblur_cursor_strength},
+            {"motionblur_approachcircle",           s.motionblur_approachcircle},
+            {"motionblur_approachcircle_strength",  s.motionblur_approachcircle_strength},
+            {"master_volume",                       s.master_volume},
+            {"music_volume",                        s.music_volume},
+            {"hitsound_volume",                     s.hitsound_volume},
+            {"encoder",                             std::string(to_ffmpeg_encoder(s.encoder))},
+            {"width",                               s.width},
+            {"height",                              s.height},
+            {"fps",                                 s.fps},
+            {"crf",                                 s.crf},
+            {"output_path",                         path_to_utf8(s.output_path)},
         };
 
         return j.dump(2);
@@ -84,7 +86,7 @@ namespace SettingsStorage {
         try {
             const json j = json::parse(json_text);
             if (!j.is_object()) {
-                result.error_message = "Plik ustawieñ musi zawieraæ obiekt JSON na najwy¿szym poziomie.";
+                result.error_message = "Settings file must contain a JSON object at the top level.";
                 return result;
             }
 
@@ -97,8 +99,10 @@ namespace SettingsStorage {
             s.enable_storyboard = j.value("enable_storyboard", defaults.enable_storyboard);
             s.enable_video = j.value("enable_video", defaults.enable_video);
 
-            s.motion_blur_enabled = j.value("motion_blur_enabled", defaults.motion_blur_enabled);
-            s.motion_blur_strength = j.value("motion_blur_strength", defaults.motion_blur_strength);
+            s.motionblur_cursor = j.value("motionblur_cursor", defaults.motionblur_cursor);
+            s.motionblur_cursor_strength = j.value("motionblur_cursor_strength", defaults.motionblur_cursor_strength);
+            s.motionblur_approachcircle = j.value("motionblur_approachcircle", defaults.motionblur_approachcircle);
+            s.motionblur_approachcircle_strength = j.value("motionblur_approachcircle_strength", defaults.motionblur_approachcircle_strength);
 
             s.master_volume = j.value("master_volume", defaults.master_volume);
             s.music_volume = j.value("music_volume", defaults.music_volume);
@@ -131,7 +135,7 @@ namespace SettingsStorage {
         const bool exists = std::filesystem::exists(file_path, ec);
         if (ec) {
             SettingsLoadResult result{};
-            result.error_message = "Nie uda³o siê sprawdziæ pliku ustawieñ: " + ec.message();
+            result.error_message = "Could not check the settings file: " + ec.message();
             return result;
         }
         if (!exists) {
@@ -141,7 +145,7 @@ namespace SettingsStorage {
         std::ifstream file(file_path, std::ios::binary);
         if (!file.is_open()) {
             SettingsLoadResult result{};
-            result.error_message = "Nie uda³o siê otworzyæ pliku ustawieñ do odczytu.";
+            result.error_message = "Could not open the settings file for reading.";
             return result;
         }
 
@@ -149,7 +153,7 @@ namespace SettingsStorage {
         buffer << file.rdbuf();
         if (file.bad()) {
             SettingsLoadResult result{};
-            result.error_message = "B³¹d odczytu danych z pliku ustawieñ.";
+            result.error_message = "Error while reading the settings file.";
             return result;
         }
 
@@ -169,7 +173,7 @@ namespace SettingsStorage {
         if (!parent.empty()) {
             std::filesystem::create_directories(parent, ec);
             if (ec) {
-                set_error(error_message, "Nie uda³o siê utworzyæ katalogu ustawieñ: " + ec.message());
+                set_error(error_message, "Could not create the settings directory: " + ec.message());
                 return false;
             }
         }
@@ -180,7 +184,7 @@ namespace SettingsStorage {
         {
             std::ofstream file(tmp_path, std::ios::binary | std::ios::trunc);
             if (!file.is_open()) {
-                set_error(error_message, "Nie uda³o siê otworzyæ pliku tymczasowego do zapisu.");
+                set_error(error_message, "Could not open the temporary file for writing.");
                 return false;
             }
 
@@ -190,7 +194,7 @@ namespace SettingsStorage {
             if (!file.good()) {
                 file.close();
                 std::filesystem::remove(tmp_path, ec);
-                set_error(error_message, "Nie uda³o siê zapisaæ danych ustawieñ na dysk.");
+                set_error(error_message, "Could not write the settings data to disk.");
                 return false;
             }
         }
@@ -199,7 +203,7 @@ namespace SettingsStorage {
         if (ec) {
             std::error_code remove_ec;
             std::filesystem::remove(tmp_path, remove_ec);
-            set_error(error_message, "Nie uda³o siê podmieniæ pliku ustawieñ: " + ec.message());
+            set_error(error_message, "Could not replace the settings file: " + ec.message());
             return false;
         }
 

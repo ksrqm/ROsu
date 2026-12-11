@@ -3,7 +3,7 @@
 #include "src/core/BinaryReader.h"
 #include "src/core/ReplayParser.h"
 #include "src/core/RenderSettings/RenderSettings.h"
-
+#include "src/tests/RenderSettingstests.cpp"
 
 #include <cassert>
 #include <iostream>
@@ -119,6 +119,8 @@ int run_all_tests()
 
     render_settings_sanitized();
     run_frame_parser_tests();
+
+    run_settings_store_tests();
 
     std::cout << "All tests passed.\n";
     return 0;
