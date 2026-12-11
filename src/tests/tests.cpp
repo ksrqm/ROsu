@@ -2,6 +2,7 @@
 
 #include "src/core/BinaryReader.h"
 #include "src/core/ReplayParser.h"
+#include "src/core/RendererSettings/RendererSettings.h"
 
 
 #include <cassert>
@@ -81,6 +82,23 @@ static void bytes_too_many()
     assert(thrown);
 }
 
+static void render_settings_sanitized()
+{
+    RenderSettings s;
+    s.cursor_size = 99.f;
+    s.width = 1921;
+    s.fps = 0;
+    s.master_volume = -1.f;
+
+    RenderSettings r = sanitized(s);
+    assert(r.cursor_size == 2.0f);
+    assert(r.width == 1920);          // zaokraglone do parzystej
+    assert(r.fps == 1);
+    assert(r.master_volume == 0.0f);
+
+    assert(sanitized(RenderSettings{}) == RenderSettings{});  // domyslne sa juz poprawne
+    assert(RenderSettings{}.effective_music_volume() == 0.8f * 0.8f);
+}
 
 int run_all_tests()
 {
@@ -93,6 +111,7 @@ int run_all_tests()
     string_reading();
     bytes_reading();
     bytes_too_many();
+
 
     run_replay_header_tests();
 

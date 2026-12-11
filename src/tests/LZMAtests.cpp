@@ -18,7 +18,7 @@ static void lzma_real_replay()
 {
     ReplayHeader h = loadTestReplay();
     std::string data = LZMAdecompression(h.compressedData);
-    assert(data.size() == 525428); // wartosc z Pythona
+    assert(data.size() == 525428);
 }
 
 static void lzma_empty_input()
