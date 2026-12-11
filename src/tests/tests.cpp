@@ -117,6 +117,9 @@ int run_all_tests()
 
     run_lzma_tests();
 
+    render_settings_sanitized();
+    run_frame_parser_tests();
+
     std::cout << "All tests passed.\n";
     return 0;
 }
