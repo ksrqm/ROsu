@@ -2,6 +2,8 @@
 
 #include "src/GUI/components/DragAndDrop/DragAndDrop.h"
 #include "src/GUI/components/ReplayInfo/ReplayInfo.h"
+#include "src/GUI/components/SettingsSummary/SettingsSummary.h"
+#include "src/GUI/components/SettingsWindow/SettingsWindow.h"
 
 #include "src/GUI/Theme/Theme.h"
 
@@ -9,11 +11,13 @@
 
 #include "src/core/BinaryReader.h"
 #include "src/core/ReplayParser.h"
+#include "src/core/RenderSettings/RenderSettingsStore.h"
 
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 #include <GLFW/glfw3.h>
+#include <iostream>
 #include <stdexcept>
 
 
@@ -49,6 +53,12 @@ AppWindow::AppWindow(int width, int height, const char* title)
 
 	ImGui_ImplGlfw_InitForOpenGL(window_, true);
 	ImGui_ImplOpenGL3_Init("#version 330");
+
+	SettingsLoadResult loaded = SettingsStorage::load(SettingsStorage::default_path());
+	settings_ = loaded.settings;
+	if (!loaded.error_message.empty()) {
+		std::cerr << "Settings: " << loaded.error_message << "\n";
+	}
 }
 
 AppWindow::~AppWindow()
@@ -101,6 +111,15 @@ void AppWindow::handleUploadedFile(const std::filesystem::path& path)
 	}
 }
 
+void AppWindow::saveSettingsNow()
+{
+	std::string error;
+	if (!SettingsStorage::save(SettingsStorage::default_path(), settings_, &error)) {
+		std::cerr << "Settings save failed: " << error << "\n";
+	}
+	settingsDirty_ = false;
+}
+
 void AppWindow::run()
 {
 	while (!glfwWindowShouldClose(window_)) {
@@ -133,6 +152,11 @@ void AppWindow::run()
 		ImGui::Spacing();
 		gui::renderReplayInfo(header_);
 
+		ImGui::Spacing();
+		if (gui::renderSettingsSummary(settings_)) {
+			showSettings_ = true;
+		}
+
 		ImGui::EndChild();
 
 		ImGui::SameLine();
@@ -144,6 +168,15 @@ void AppWindow::run()
 
 		ImGui::End();
 
+		if (showSettings_) {
+			const bool changed = gui::renderSettingsWindow(settings_, showSettings_);
+			settingsDirty_ |= changed;
+			if (!showSettings_ && settingsDirty_) {
+				saveSettingsNow();
+			}
+		}
+
+
 		// clear and draw
 		glClearColor(0.08f, 0.08f, 0.10f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
@@ -153,5 +186,9 @@ void AppWindow::run()
 
 		// draw new frame
 		glfwSwapBuffers(window_);
+	}
+
+	if (settingsDirty_) {
+		saveSettingsNow();
 	}
 }

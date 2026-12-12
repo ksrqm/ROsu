@@ -1,5 +1,6 @@
 #pragma once
 #include "src/core/ReplayHeader.h"
+#include "src/core/RenderSettings/RenderSettingsStore.h"
 
 #include <filesystem>
 #include <optional>
@@ -25,6 +26,11 @@ private:
     std::string statusMessage_;
     std::optional<ReplayHeader> header_;
 
+    RenderSettings settings_{};
+    bool showSettings_ = false;
+    bool settingsDirty_ = false;
+
+    void saveSettingsNow();
     void handleUploadedFile(const std::filesystem::path& path);
     static void dropCallback(GLFWwindow* window, int count, const char** paths);
 };

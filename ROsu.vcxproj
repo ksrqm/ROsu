@@ -146,6 +146,8 @@
     <ClCompile Include="src\GUI\AppWindow.cpp" />
     <ClCompile Include="src\GUI\components\DragAndDrop\DragAndDrop.cpp" />
     <ClCompile Include="src\GUI\components\ReplayInfo\ReplayInfo.cpp" />
+    <ClCompile Include="src\GUI\components\SettingsSummary\SettingsSummary.cpp" />
+    <ClCompile Include="src\GUI\components\SettingsWindow\SettingsWindow.cpp" />
     <ClCompile Include="src\GUI\Theme\Theme.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\tests\FileChecks\FileChecker.cpp" />
@@ -167,6 +169,8 @@
     <ClInclude Include="src\GUI\AppWindow.h" />
     <ClInclude Include="src\GUI\components\DragAndDrop\DragAndDrop.h" />
     <ClInclude Include="src\GUI\components\ReplayInfo\ReplayInfo.h" />
+    <ClInclude Include="src\GUI\components\SettingsSummary\SettingsSummary.h" />
+    <ClInclude Include="src\GUI\components\SettingsWindow\SettingsWindow.h" />
     <ClInclude Include="src\GUI\Theme\Theme.h" />
     <ClInclude Include="src\tests\FileChecks\FileChecker.h" />
     <ClInclude Include="src\tests\tests.h" />
