@@ -121,7 +121,6 @@ namespace gui {
                 std::snprintf(editBuf, sizeof(editBuf), "%d", static_cast<int>(std::lround(value * 100.0f)));
             }
 
-
             const float arcRadius = radius - thickness * 0.5f;
             const float start = -kPi * 0.5f;                       // 12 o'clock
             const float end = start + 2.0f * kPi * value;          // clockwise
@@ -189,120 +188,145 @@ namespace gui {
 
     } // namespace
 
-    bool renderSettingsWindow(RenderSettings& s, bool& open)
+    bool renderSettingsPage(RenderSettings& s, bool& open)
     {
         bool changed = false;
 
-        ImGui::SetNextWindowSize(ImVec2(520.0f, 480.0f), ImGuiCond_FirstUseEver);
-        if (ImGui::Begin("Render settings", &open)) {
-
-            if (ImGui::BeginTabBar("settings_tabs")) {
-
-                //  LOOKS
-                if (ImGui::BeginTabItem("Looks")) {
-
-                    // SKIN
-                    static SkinList skins;
-                    if (skins.scannedDir != s.skins_directory) {
-                        rescan(skins, s.skins_directory);
-                    }
-
-                    ImGui::TextUnformatted("Skins folder");
-                    char dirBuf[512];
-                    std::snprintf(dirBuf, sizeof(dirBuf), "%s", path_to_utf8(s.skins_directory).c_str());
-                    ImGui::SetNextItemWidth(-190.0f);
-                    if (ImGui::InputText("##skins_dir", dirBuf, sizeof(dirBuf))) {
-                        s.skins_directory = utf8_to_path(dirBuf);
-                        changed = true;
-                    }
-                    ImGui::SameLine();
-                    if (ImGui::Button("Browse...")) {
-                        const std::string picked =
-                            pfd::select_folder("Choose skins folder", path_to_utf8(s.skins_directory)).result();
-                        if (!picked.empty()) {
-                            s.skins_directory = utf8_to_path(picked);
-                            changed = true;
-                        }
-                    }
-                    ImGui::SameLine();
-                    if (ImGui::Button("Refresh")) {
-                        rescan(skins, s.skins_directory);
-                    }
-
-                    const std::string currentSkin =
-                        s.skin_path.empty() ? std::string("Default") : path_to_utf8(s.skin_path.filename());
-                    if (ImGui::BeginCombo("Skin", currentSkin.c_str())) {
-                        if (ImGui::Selectable("Default", s.skin_path.empty())) {
-                            s.skin_path.clear();
-                            changed = true;
-                        }
-                        for (const std::string& name : skins.names) {
-                            const std::filesystem::path full = s.skins_directory / utf8_to_path(name);
-                            const bool selected = (full == s.skin_path);
-                            if (ImGui::Selectable(name.c_str(), selected)) {
-                                s.skin_path = full;
-                                changed = true;
-                            }
-                            if (selected) ImGui::SetItemDefaultFocus();
-                        }
-                        ImGui::EndCombo();
-                    }
-                    if (!s.skins_directory.empty() && skins.names.empty()) {
-                        ImGui::TextDisabled("No skins found in this folder.");
-                    }
-
-                    ImGui::Spacing();
-
-                    // CURSOR SIZE
-                    changed |= ImGui::SliderFloat("Cursor size", &s.cursor_size, 0.1f, 2.0f, "%.2fx");
-
-                    // BACKGROUND
-                    float dim = s.background_dim * 100.0f;
-                    if (ImGui::SliderFloat("Background dim", &dim, 0.0f, 100.0f, "%.0f%%")) {
-                        s.background_dim = dim / 100.0f;
-                        changed = true;
-                    }
-
-                    ImGui::Spacing();
-
-                    // STORYBOARD / VIDEO
-                    ImGui::TextUnformatted("Map media");
-                    ImGui::SameLine();
-                    ImGui::TextDisabled("(used only if the beatmap has it)");
-
-                    int media = static_cast<int>(s.map_media);
-                    if (segmented("##map_media", media, { "None", "Storyboard", "Video" })) {
-                        s.map_media = static_cast<MapMedia>(media);
-                        changed = true;
-                    }
-
-                    ImGui::EndTabItem();
-                }
-
-                // VOLUME
-                if (ImGui::BeginTabItem("Volume")) {
-                    ImGui::Spacing();
-
-                    if (ImGui::BeginTable("##volume_knobs", 3, ImGuiTableFlags_SizingStretchSame)) {
-                        ImGui::TableNextRow();
-                        changed |= knobColumn(0, "Master", s.master_volume);
-                        changed |= knobColumn(1, "Music", s.music_volume);
-                        changed |= knobColumn(2, "Hitsound", s.hitsound_volume);
-                        ImGui::EndTable();
-                    }
-
-                    ImGui::Spacing();
-                    ImGui::TextDisabled("Effective: music %.0f%%, hitsounds %.0f%%",
-                        s.effective_music_volume() * 100.0f,
-                        s.effective_hitsound_volume() * 100.0f);
-
-                    ImGui::EndTabItem();
-                }
-
-                ImGui::EndTabBar();
-            }
+        if (ImGui::Button("< Back")) {
+            open = false;
         }
-        ImGui::End();
+        ImGui::SameLine();
+        if (BoldFont != nullptr) ImGui::PushFont(BoldFont);
+        ImGui::TextColored(colors::Accent, "Render settings");
+        if (BoldFont != nullptr) ImGui::PopFont();
+
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+
+        const float contentW = (std::min)(ImGui::GetContentRegionAvail().x, 640.0f);
+        ImGui::SetCursorPosX((ImGui::GetWindowWidth() - contentW) * 0.5f);
+        ImGui::BeginChild("SettingsPageContent", ImVec2(contentW, -1.0f));
+
+        if (ImGui::BeginTabBar("settings_tabs")) {
+
+            // LOOKS
+            if (ImGui::BeginTabItem("Looks")) {
+
+                // SKIN
+                static SkinList skins;
+                if (skins.scannedDir != s.skins_directory) {
+                    rescan(skins, s.skins_directory);
+                }
+
+                ImGui::TextUnformatted("Skins folder");
+                char dirBuf[512];
+                std::snprintf(dirBuf, sizeof(dirBuf), "%s", path_to_utf8(s.skins_directory).c_str());
+                ImGui::SetNextItemWidth(-190.0f);
+                if (ImGui::InputText("##skins_dir", dirBuf, sizeof(dirBuf))) {
+                    s.skins_directory = utf8_to_path(dirBuf);
+                    changed = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Browse...")) {
+                    const std::string picked =
+                        pfd::select_folder("Choose skins folder", path_to_utf8(s.skins_directory)).result();
+                    if (!picked.empty()) {
+                        s.skins_directory = utf8_to_path(picked);
+                        changed = true;
+                    }
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Refresh")) {
+                    rescan(skins, s.skins_directory);
+                }
+
+                const std::string currentSkin =
+                    s.skin_path.empty() ? std::string("Default") : path_to_utf8(s.skin_path.filename());
+                if (ImGui::BeginCombo("Skin", currentSkin.c_str())) {
+                    if (ImGui::Selectable("Default", s.skin_path.empty())) {
+                        s.skin_path.clear();
+                        changed = true;
+                    }
+                    for (const std::string& name : skins.names) {
+                        const std::filesystem::path full = s.skins_directory / utf8_to_path(name);
+                        const bool selected = (full == s.skin_path);
+                        if (ImGui::Selectable(name.c_str(), selected)) {
+                            s.skin_path = full;
+                            changed = true;
+                        }
+                        if (selected) ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+                if (!s.skins_directory.empty() && skins.names.empty()) {
+                    ImGui::TextDisabled("No skins found in this folder.");
+                }
+
+                ImGui::Spacing();
+
+                // CURSOR SIZE
+                changed |= ImGui::SliderFloat("Cursor size", &s.cursor_size, 0.1f, 2.0f, "%.2fx");
+
+                // BACKGROUND DIM
+                float dim = s.background_dim * 100.0f;
+                if (ImGui::SliderFloat("Background dim", &dim, 0.0f, 100.0f, "%.0f%%")) {
+                    s.background_dim = dim / 100.0f;
+                    changed = true;
+                }
+
+                ImGui::Spacing();
+
+                // STORYBOARD / VIDEO
+                ImGui::TextUnformatted("Map media");
+                ImGui::SameLine();
+                ImGui::TextDisabled("(used only if the beatmap has it)");
+
+                int media = static_cast<int>(s.map_media);
+                if (segmented("##map_media", media, { "None", "Storyboard", "Video" })) {
+                    s.map_media = static_cast<MapMedia>(media);
+                    changed = true;
+                }
+
+                ImGui::EndTabItem();
+            }
+
+            // ------------------------------------------------------------ MOTION BLUR
+            // if (ImGui::BeginTabItem("Motion blur")) {
+            //     // cursor blur + strength, approach circles blur + strength
+            //     ImGui::EndTabItem();
+            // }
+
+            // ------------------------------------------------------------ VOLUME
+            if (ImGui::BeginTabItem("Volume")) {
+                ImGui::Spacing();
+
+                if (ImGui::BeginTable("##volume_knobs", 3, ImGuiTableFlags_SizingStretchSame)) {
+                    ImGui::TableNextRow();
+                    changed |= knobColumn(0, "Master", s.master_volume);
+                    changed |= knobColumn(1, "Music", s.music_volume);
+                    changed |= knobColumn(2, "Hitsound", s.hitsound_volume);
+                    ImGui::EndTable();
+                }
+
+                ImGui::Spacing();
+                ImGui::TextDisabled("Effective: music %.0f%%, hitsounds %.0f%%",
+                    s.effective_music_volume() * 100.0f,
+                    s.effective_hitsound_volume() * 100.0f);
+
+                ImGui::EndTabItem();
+            }
+
+            // ------------------------------------------------------------ EXPORT
+            // if (ImGui::BeginTabItem("Export")) {
+            //     // encoder, resolution, FPS, quality, output path
+            //     ImGui::EndTabItem();
+            // }
+
+            ImGui::EndTabBar();
+        }
+
+        ImGui::EndChild();
 
         if (changed) {
             s = sanitized(s);

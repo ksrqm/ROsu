@@ -142,40 +142,41 @@ void AppWindow::run()
 
 		ImGui::Begin("ROsu Main", nullptr, windowFlags);
 
-		// LEFT COLUMN
-		ImGui::BeginChild("LeftSidebar", ImVec2(390.0f, -1.0f));
-
-		if (auto chosenPath = gui::renderDropZone(selectedReplayPath_, statusMessage_); chosenPath.has_value()) {
-			handleUploadedFile(*chosenPath);
-		}
-
-		ImGui::Spacing();
-		gui::renderReplayInfo(header_);
-
-		ImGui::Spacing();
-		if (gui::renderSettingsSummary(settings_)) {
-			showSettings_ = true;
-		}
-
-		ImGui::EndChild();
-
-		ImGui::SameLine();
-
-		// RIGHT COLUMN
-		ImGui::BeginChild("PreviewArea", ImVec2(-1.0f, -1.0f), ImGuiChildFlags_Borders);
-		ImGui::TextDisabled("Preview (16:9)");
-		ImGui::EndChild();
-
-		ImGui::End();
-
 		if (showSettings_) {
-			const bool changed = gui::renderSettingsWindow(settings_, showSettings_);
+			// SETTINGS PAGE (whole window)
+			const bool changed = gui::renderSettingsPage(settings_, showSettings_);
 			settingsDirty_ |= changed;
 			if (!showSettings_ && settingsDirty_) {
 				saveSettingsNow();
 			}
 		}
+		else {
+			// LEFT COLUMN
+			ImGui::BeginChild("LeftSidebar", ImVec2(390.0f, -1.0f));
 
+			if (auto chosenPath = gui::renderDropZone(selectedReplayPath_, statusMessage_); chosenPath.has_value()) {
+				handleUploadedFile(*chosenPath);
+			}
+
+			ImGui::Spacing();
+			gui::renderReplayInfo(header_);
+
+			ImGui::Spacing();
+			if (gui::renderSettingsSummary(settings_)) {
+				showSettings_ = true;
+			}
+
+			ImGui::EndChild();
+
+			ImGui::SameLine();
+
+			// RIGHT COLUMN
+			ImGui::BeginChild("PreviewArea", ImVec2(-1.0f, -1.0f), ImGuiChildFlags_Borders);
+			ImGui::TextDisabled("Preview (16:9)");
+			ImGui::EndChild();
+		}
+
+		ImGui::End();
 
 		// clear and draw
 		glClearColor(0.08f, 0.08f, 0.10f, 1.0f);
