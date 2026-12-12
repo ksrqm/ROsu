@@ -54,6 +54,23 @@ namespace gui {
             return changed;
         }
 
+        bool percentSlider(const char* label, float& value01)
+        {
+            float pct = value01 * 100.0f;
+            if (ImGui::SliderFloat(label, &pct, 0.0f, 100.0f, "%.0f%%")) {
+                value01 = pct / 100.0f;
+                return true;
+            }
+            return false;
+        }
+
+        void hint(const char* text)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Text, colors::TextMuted);
+            ImGui::TextWrapped("%s", text);
+            ImGui::PopStyleColor();
+        }
+
         struct SkinList {
             std::filesystem::path scannedDir;
             std::vector<std::string> names;
@@ -75,6 +92,33 @@ namespace gui {
             }
             std::sort(list.names.begin(), list.names.end());
         }
+
+        struct Resolution { int w; int h; };
+        constexpr Resolution kResolutions[] = { {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160} };
+        constexpr int kResolutionCount = 4;
+
+        int resolutionIndex(int w, int h)
+        {
+            for (int i = 0; i < kResolutionCount; ++i) {
+                if (kResolutions[i].w == w && kResolutions[i].h == h) return i;
+            }
+            return -1;
+        }
+
+        constexpr int kFpsPresets[] = { 30, 60, 120, 144, 240 };
+        constexpr int kFpsCount = 5;
+
+        int fpsIndex(int fps)
+        {
+            for (int i = 0; i < kFpsCount; ++i) {
+                if (kFpsPresets[i] == fps) return i;
+            }
+            return -1;
+        }
+
+        constexpr VideoEncoder kEncoders[] = {
+            VideoEncoder::X264, VideoEncoder::X265, VideoEncoder::NvencH264,
+            VideoEncoder::NvencHevc, VideoEncoder::QsvH264, VideoEncoder::AmfH264 };
 
         bool volumeKnob(const char* id, float& value, float diameter)
         {
@@ -109,18 +153,21 @@ namespace gui {
                 }
             }
 
+            // scroll
             if (hovered && !editing && io.MouseWheel != 0.0f) {
                 const float step = io.KeyShift ? 0.05f : 0.01f;
                 value = std::clamp(value + io.MouseWheel * step, 0.0f, 1.0f);
                 changed = true;
             }
 
+            // double-click starts typing
             if (hovered && !editing && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                 editingId = widgetId;
                 justStartedEditing = true;
                 std::snprintf(editBuf, sizeof(editBuf), "%d", static_cast<int>(std::lround(value * 100.0f)));
             }
 
+            
             const float arcRadius = radius - thickness * 0.5f;
             const float start = -kPi * 0.5f;                       // 12 o'clock
             const float end = start + 2.0f * kPi * value;          // clockwise
@@ -192,6 +239,7 @@ namespace gui {
     {
         bool changed = false;
 
+        // Back + title
         if (ImGui::Button("< Back")) {
             open = false;
         }
@@ -269,15 +317,11 @@ namespace gui {
                 changed |= ImGui::SliderFloat("Cursor size", &s.cursor_size, 0.1f, 2.0f, "%.2fx");
 
                 // BACKGROUND DIM
-                float dim = s.background_dim * 100.0f;
-                if (ImGui::SliderFloat("Background dim", &dim, 0.0f, 100.0f, "%.0f%%")) {
-                    s.background_dim = dim / 100.0f;
-                    changed = true;
-                }
+                changed |= percentSlider("Background dim", s.background_dim);
 
                 ImGui::Spacing();
 
-                // STORYBOARD / VIDEO
+                // STORYBOARD  VIDEO
                 ImGui::TextUnformatted("Map media");
                 ImGui::SameLine();
                 ImGui::TextDisabled("(used only if the beatmap has it)");
@@ -291,13 +335,34 @@ namespace gui {
                 ImGui::EndTabItem();
             }
 
-            // ------------------------------------------------------------ MOTION BLUR
-            // if (ImGui::BeginTabItem("Motion blur")) {
-            //     // cursor blur + strength, approach circles blur + strength
-            //     ImGui::EndTabItem();
-            // }
+            // MOTION BLUR
+            if (ImGui::BeginTabItem("Motion blur")) {
+                ImGui::Spacing();
 
-            // ------------------------------------------------------------ VOLUME
+                // CURSOR
+                changed |= ImGui::Checkbox("Cursor motion blur", &s.motionblur_cursor);
+                ImGui::BeginDisabled(!s.motionblur_cursor);
+                changed |= percentSlider("Strength##cursor_blur", s.motionblur_cursor_strength);
+                ImGui::EndDisabled();
+
+                ImGui::Spacing();
+                ImGui::Separator();
+                ImGui::Spacing();
+
+                // APPROACH CIRCLES
+                changed |= ImGui::Checkbox("Approach circles motion blur", &s.motionblur_approachcircle);
+                ImGui::BeginDisabled(!s.motionblur_approachcircle);
+                changed |= percentSlider("Strength##approach_blur", s.motionblur_approachcircle_strength);
+                ImGui::EndDisabled();
+
+                ImGui::Spacing();
+                hint("Strength is how much of each frame's time the blur covers. "
+                    "Higher values look smoother but make rendering slower.");
+
+                ImGui::EndTabItem();
+            }
+
+            // VOLUME
             if (ImGui::BeginTabItem("Volume")) {
                 ImGui::Spacing();
 
@@ -317,11 +382,107 @@ namespace gui {
                 ImGui::EndTabItem();
             }
 
-            // ------------------------------------------------------------ EXPORT
-            // if (ImGui::BeginTabItem("Export")) {
-            //     // encoder, resolution, FPS, quality, output path
-            //     ImGui::EndTabItem();
-            // }
+            // EXPORT
+            if (ImGui::BeginTabItem("Export")) {
+                ImGui::Spacing();
+
+                // ENCODER
+                const std::string currentEncoder(to_display_name(s.encoder));
+                if (ImGui::BeginCombo("Encoder", currentEncoder.c_str())) {
+                    for (VideoEncoder e : kEncoders) {
+                        const bool selected = (e == s.encoder);
+                        const std::string name(to_display_name(e));
+                        if (ImGui::Selectable(name.c_str(), selected)) {
+                            s.encoder = e;
+                            changed = true;
+                        }
+                        if (selected) ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+                hint("NVENC (NVIDIA), QSV (Intel) and AMF (AMD) need a compatible GPU. x264 and x265 run on the CPU.");
+
+                ImGui::Spacing();
+
+                // RESOLUTION
+                static bool customResolution = (resolutionIndex(s.width, s.height) < 0);
+                int resIdx = customResolution ? kResolutionCount : resolutionIndex(s.width, s.height);
+
+                ImGui::TextUnformatted("Resolution");
+                if (segmented("##resolution", resIdx, { "720p", "1080p", "1440p", "4K", "Custom" })) {
+                    if (resIdx < kResolutionCount) {
+                        s.width = kResolutions[resIdx].w;
+                        s.height = kResolutions[resIdx].h;
+                        customResolution = false;
+                    }
+                    else {
+                        customResolution = true;
+                    }
+                    changed = true;
+                }
+
+                if (customResolution) {
+                    int w = s.width;
+                    int h = s.height;
+                    ImGui::SetNextItemWidth(140.0f);
+                    if (ImGui::InputInt("Width", &w, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue)) {
+                        s.width = w;
+                        changed = true;
+                    }
+                    ImGui::SameLine();
+                    ImGui::SetNextItemWidth(140.0f);
+                    if (ImGui::InputInt("Height", &h, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue)) {
+                        s.height = h;
+                        changed = true;
+                    }
+                    ImGui::TextDisabled("Press Enter to apply. Values are rounded to even numbers.");
+                }
+
+                ImGui::Spacing();
+
+                // FPS
+                int fpsIdx = fpsIndex(s.fps);
+                ImGui::TextUnformatted("Frame rate");
+                if (segmented("##fps", fpsIdx, { "30", "60", "120", "144", "240" })) {
+                    s.fps = kFpsPresets[fpsIdx];
+                    changed = true;
+                }
+
+                ImGui::Spacing();
+
+                // QUALITY (CRF)
+                changed |= ImGui::SliderInt("Quality (CRF)", &s.crf, 0, 51);
+                hint("Lower = better quality and bigger file. 18 is high quality, 23 is the x264 default, "
+                    "28 gives small files. Hardware encoders map this value to their own quality setting.");
+
+                ImGui::Spacing();
+
+                // OUTPUT FILE
+                ImGui::TextUnformatted("Output file");
+                char outBuf[512];
+                std::snprintf(outBuf, sizeof(outBuf), "%s", path_to_utf8(s.output_path).c_str());
+                ImGui::SetNextItemWidth(-100.0f);
+                if (ImGui::InputTextWithHint("##output_path", "Where to save the video...", outBuf, sizeof(outBuf))) {
+                    s.output_path = utf8_to_path(outBuf);
+                    changed = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Browse...##output")) {
+                    const std::string picked =
+                        pfd::save_file("Save video as", path_to_utf8(s.output_path),
+                            { "MP4 video", "*.mp4" }).result();
+                    if (!picked.empty()) {
+                        std::filesystem::path p = utf8_to_path(picked);
+                        if (p.extension() != ".mp4") {
+                            p += ".mp4";
+                        }
+                        s.output_path = p;
+                        changed = true;
+                    }
+                }
+
+                ImGui::EndTabItem();
+            }
 
             ImGui::EndTabBar();
         }
