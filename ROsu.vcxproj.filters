@@ -119,5 +119,8 @@
     <ClInclude Include="src\GUI\components\SettingsWindow\SettingsWindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\core\PathUtils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

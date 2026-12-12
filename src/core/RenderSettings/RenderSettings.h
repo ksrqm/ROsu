@@ -48,13 +48,34 @@ enum class VideoEncoder : std::uint8_t {
     return "x264";
 }
 
+enum class MapMedia : std::uint8_t {
+    None,
+    Storyboard,
+    Video,
+};
+
+[[nodiscard]] constexpr std::string_view to_string(MapMedia m) noexcept {
+    switch (m) {
+    case MapMedia::None:       return "none";
+    case MapMedia::Storyboard: return "storyboard";
+    case MapMedia::Video:      return "video";
+    }
+    return "storyboard";
+}
+
+[[nodiscard]] constexpr MapMedia map_media_from_string(std::string_view v) noexcept {
+    if (v == "none")  return MapMedia::None;
+    if (v == "video") return MapMedia::Video;
+    return MapMedia::Storyboard;
+}
+
 struct RenderSettings {
     // Looks
     float cursor_size = 1.0f;
     float background_dim = 0.70f;
+    std::filesystem::path skins_directory{};
     std::filesystem::path skin_path{};
-    bool enable_storyboard = true;
-    bool enable_video = false;
+    MapMedia map_media = MapMedia::Storyboard;
 
     // Motion blur
     bool motionblur_cursor = true;

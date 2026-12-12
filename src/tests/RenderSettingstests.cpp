@@ -49,8 +49,11 @@ static void settings_missing_file()
 static void settings_file_round_trip()
 {
     const std::filesystem::path p = std::filesystem::temp_directory_path() / "rosu_test" / "settings.json";
+
     RenderSettings s;
     s.fps = 144;
+    s.skins_directory = std::filesystem::path(u8"C:/osu/Skins");
+    s.map_media = MapMedia::Video;
 
     std::string err;
     assert(SettingsStorage::save(p, s, &err));

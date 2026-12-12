@@ -162,6 +162,7 @@
     <ClInclude Include="src\core\FrameData\Frame.h" />
     <ClInclude Include="src\core\FrameData\FrameParser.h" />
     <ClInclude Include="src\core\LZMA\LZMAdecompression.h" />
+    <ClInclude Include="src\core\PathUtils.h" />
     <ClInclude Include="src\core\RenderSettings\RenderSettings.h" />
     <ClInclude Include="src\core\RenderSettings\RenderSettingsStore.h" />
     <ClInclude Include="src\core\ReplayHeader.h" />

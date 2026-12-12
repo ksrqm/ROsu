@@ -1,4 +1,5 @@
 #include "src/core/RenderSettings/RenderSettingsStore.h"
+#include "src/core/PathUtils.h"
 
 #include <cstdlib>
 #include <exception>
@@ -12,16 +13,6 @@ namespace {
     using json = nlohmann::json;
 
     constexpr int kSettingsFormatVersion = 1;
-
-    std::string path_to_utf8(const std::filesystem::path& p) {
-        const std::u8string u8 = p.u8string();
-        return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
-    }
-
-    std::filesystem::path utf8_to_path(std::string_view s) {
-        return std::filesystem::path(
-            std::u8string_view(reinterpret_cast<const char8_t*>(s.data()), s.size()));
-    }
 
     void set_error(std::string* error_message, std::string_view text) {
         if (error_message != nullptr) {
@@ -60,8 +51,9 @@ namespace SettingsStorage {
             {"cursor_size",                         s.cursor_size},
             {"background_dim",                      s.background_dim},
             {"skin_path",                           path_to_utf8(s.skin_path)},
-            {"enable_storyboard",                   s.enable_storyboard},
-            {"enable_video",                        s.enable_video},
+            {"skins_directory",                     path_to_utf8(s.skins_directory)},
+            {"skin_path",                           path_to_utf8(s.skin_path)},
+            {"map_media",                           std::string(to_string(s.map_media))},
             {"motionblur_cursor",                   s.motionblur_cursor},
             {"motionblur_cursor_strength",          s.motionblur_cursor_strength},
             {"motionblur_approachcircle",           s.motionblur_approachcircle},
@@ -96,8 +88,9 @@ namespace SettingsStorage {
             s.cursor_size = j.value("cursor_size", defaults.cursor_size);
             s.background_dim = j.value("background_dim", defaults.background_dim);
             s.skin_path = utf8_to_path(j.value("skin_path", path_to_utf8(defaults.skin_path)));
-            s.enable_storyboard = j.value("enable_storyboard", defaults.enable_storyboard);
-            s.enable_video = j.value("enable_video", defaults.enable_video);
+            s.skins_directory = utf8_to_path(j.value("skins_directory", path_to_utf8(defaults.skins_directory)));
+            s.skin_path = utf8_to_path(j.value("skin_path", path_to_utf8(defaults.skin_path)));
+            s.map_media = map_media_from_string(j.value("map_media", std::string(to_string(defaults.map_media))));
 
             s.motionblur_cursor = j.value("motionblur_cursor", defaults.motionblur_cursor);
             s.motionblur_cursor_strength = j.value("motionblur_cursor_strength", defaults.motionblur_cursor_strength);
