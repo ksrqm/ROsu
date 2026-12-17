@@ -1,5 +1,6 @@
 #include "src/GUI/AppWindow.h"
 
+#include "src/GUI/components/BeatmapInfo/BeatmapInfo.h"
 #include "src/GUI/components/DragAndDrop/DragAndDrop.h"
 #include "src/GUI/components/ReplayInfo/ReplayInfo.h"
 #include "src/GUI/components/SettingsSummary/SettingsSummary.h"
@@ -7,6 +8,7 @@
 
 #include "src/GUI/Theme/Theme.h"
 
+#include "src/core/Beatmap/OsuFolder.h"
 #include "src/core/FileUtils/osrLoader.h"
 
 #include "src/core/BinaryReader.h"
@@ -59,6 +61,12 @@ AppWindow::AppWindow(int width, int height, const char* title)
 	if (!loaded.error_message.empty()) {
 		std::cerr << "Settings: " << loaded.error_message << "\n";
 	}
+
+	// first run: try to find the osu! folder on our own
+	if (settings_.osu_folder.empty()) {
+		settings_.osu_folder = detectOsuFolder();
+		settingsDirty_ = !settings_.osu_folder.empty();
+	}
 }
 
 AppWindow::~AppWindow()
@@ -93,6 +101,7 @@ void AppWindow::handleUploadedFile(const std::filesystem::path& path)
 	if (ext != ".osr") {
 		selectedReplayPath_.reset();
 		header_.reset();
+		mapLookup_.reset();
 		statusMessage_ = "Bad format (" + ext + "). Choose .osr.";
 		return;
 	}
@@ -103,12 +112,28 @@ void AppWindow::handleUploadedFile(const std::filesystem::path& path)
 
 		selectedReplayPath_ = path;
 		statusMessage_.clear();
+		startMapLookup();
 	}
 	catch (const std::exception& e) {
 		header_.reset();
 		selectedReplayPath_.reset();
+		mapLookup_.reset();
 		statusMessage_ = e.what();
 	}
+}
+
+std::filesystem::path AppWindow::lookupCacheFile() const
+{
+	return SettingsStorage::default_path().parent_path() / "beatmap_index.tsv";
+}
+
+void AppWindow::startMapLookup()
+{
+	if (!header_.has_value()) {
+		mapLookup_.reset();
+		return;
+	}
+	mapLookup_.start(header_->beatmapHash, settings_.osu_folder, lookupCacheFile());
 }
 
 void AppWindow::saveSettingsNow()
@@ -129,6 +154,15 @@ void AppWindow::run()
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
+
+		mapLookup_.poll();
+
+		// the osu! folder was changed in settings -> look for the map again
+		if (!showSettings_ && header_.has_value() &&
+			mapLookup_.state() != MapState::Searching &&
+			mapLookup_.lookedInFolder() != settings_.osu_folder) {
+			startMapLookup();
+		}
 
 		ImGuiViewport* viewport = ImGui::GetMainViewport();
 		ImGui::SetNextWindowPos(viewport->WorkPos);
@@ -160,6 +194,9 @@ void AppWindow::run()
 
 			ImGui::Spacing();
 			gui::renderReplayInfo(header_);
+
+			ImGui::Spacing();
+			gui::renderBeatmapInfo(mapLookup_);
 
 			ImGui::Spacing();
 			if (gui::renderSettingsSummary(settings_)) {

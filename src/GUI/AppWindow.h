@@ -1,6 +1,7 @@
 #pragma once
 #include "src/core/ReplayHeader.h"
 #include "src/core/RenderSettings/RenderSettingsStore.h"
+#include "src/GUI/MapLookup/MapLookup.h"
 
 #include <filesystem>
 #include <optional>
@@ -29,6 +30,10 @@ private:
     RenderSettings settings_{};
     bool showSettings_ = false;
     bool settingsDirty_ = false;
+
+    MapLookup mapLookup_;
+    std::filesystem::path lookupCacheFile() const;
+    void startMapLookup();
 
     void saveSettingsNow();
     void handleUploadedFile(const std::filesystem::path& path);

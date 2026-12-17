@@ -156,8 +156,22 @@
     <ClCompile Include="src\tests\RenderSettingstests.cpp" />
     <ClCompile Include="src\tests\ReplayHeadertests.cpp" />
     <ClCompile Include="src\tests\tests.cpp" />
+	<ClCompile Include="src\core\Hash\Md5.cpp" />
+	<ClCompile Include="src\core\Beatmap\BeatmapParser.cpp" />
+	<ClCompile Include="src\core\Beatmap\BeatmapIndex.cpp" />
+	<ClCompile Include="src\core\Beatmap\OsuFolder.cpp" />
+	<ClCompile Include="src\GUI\MapLookup\MapLookup.cpp" />
+	<ClCompile Include="src\GUI\components\BeatmapInfo\BeatmapInfo.cpp" />
+	<ClCompile Include="src\tests\BeatmapTests.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\core\Hash\Md5.h" />
+	<ClInclude Include="src\core\Beatmap\Beatmap.h" />
+	<ClInclude Include="src\core\Beatmap\BeatmapParser.h" />
+	<ClInclude Include="src\core\Beatmap\BeatmapIndex.h" />
+	<ClInclude Include="src\core\Beatmap\OsuFolder.h" />
+	<ClInclude Include="src\GUI\MapLookup\MapLookup.h" />
+	<ClInclude Include="src\GUI\components\BeatmapInfo\BeatmapInfo.h" />
     <ClInclude Include="src\core\FileUtils\osrLoader.h" />
     <ClInclude Include="src\core\FrameData\Frame.h" />
     <ClInclude Include="src\core\FrameData\FrameParser.h" />

@@ -53,6 +53,7 @@ static void settings_file_round_trip()
     RenderSettings s;
     s.fps = 144;
     s.skins_directory = std::filesystem::path(u8"C:/osu/Skins");
+    s.osu_folder = std::filesystem::path(u8"C:/Users/test/AppData/Local/osu!");
     s.map_media = MapMedia::Video;
 
     std::string err;

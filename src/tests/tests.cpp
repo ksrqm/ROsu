@@ -121,6 +121,8 @@ int run_all_tests()
 
     run_settings_store_tests();
 
+    run_beatmap_tests();
+
     std::cout << "All tests passed.\n";
     return 0;
 }

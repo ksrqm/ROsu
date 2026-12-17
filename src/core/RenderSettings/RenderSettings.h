@@ -70,6 +70,9 @@ enum class MapMedia : std::uint8_t {
 }
 
 struct RenderSettings {
+    // General
+    std::filesystem::path osu_folder{};   // osu!stable install folder (contains Songs, Skins, ...)
+
     // Looks
     float cursor_size = 1.0f;
     float background_dim = 0.70f;

@@ -1,6 +1,7 @@
 #include "src/GUI/components/SettingsWindow/SettingsWindow.h"
 
 #include "src/GUI/Theme/Theme.h"
+#include "src/core/Beatmap/OsuFolder.h"
 #include "src/core/PathUtils.h"
 
 #include <imgui.h>
@@ -257,6 +258,63 @@ namespace gui {
         ImGui::BeginChild("SettingsPageContent", ImVec2(contentW, -1.0f));
 
         if (ImGui::BeginTabBar("settings_tabs")) {
+
+            // GENERAL
+            if (ImGui::BeginTabItem("General")) {
+                ImGui::Spacing();
+
+                ImGui::TextUnformatted("osu! folder");
+                char osuBuf[512];
+                std::snprintf(osuBuf, sizeof(osuBuf), "%s", path_to_utf8(s.osu_folder).c_str());
+                ImGui::SetNextItemWidth(-190.0f);
+                if (ImGui::InputText("##osu_folder", osuBuf, sizeof(osuBuf))) {
+                    s.osu_folder = utf8_to_path(osuBuf);
+                    changed = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Browse...##osu_folder")) {
+                    const std::string picked =
+                        pfd::select_folder("Choose the osu! folder", path_to_utf8(s.osu_folder)).result();
+                    if (!picked.empty()) {
+                        s.osu_folder = utf8_to_path(picked);
+                        changed = true;
+                    }
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Detect")) {
+                    const std::filesystem::path detected = detectOsuFolder();
+                    if (!detected.empty()) {
+                        s.osu_folder = detected;
+                        changed = true;
+                    }
+                }
+
+                // does it contain a Songs folder? (checked only when the path changes)
+                static std::filesystem::path checkedFolder;
+                static bool hasSongs = false;
+                static bool checkedOnce = false;
+                if (!checkedOnce || checkedFolder != s.osu_folder) {
+                    checkedOnce = true;
+                    checkedFolder = s.osu_folder;
+                    std::error_code ec;
+                    hasSongs = !s.osu_folder.empty() &&
+                        std::filesystem::is_directory(songsDirectory(s.osu_folder), ec);
+                }
+
+                ImGui::Spacing();
+                if (s.osu_folder.empty()) {
+                    hint("The folder that contains osu!.exe and the Songs folder "
+                         "(usually %LOCALAPPDATA%\\osu!). It is used to find the beatmap of a replay.");
+                }
+                else if (hasSongs) {
+                    ImGui::TextColored(colors::Success, "Songs folder found.");
+                }
+                else {
+                    ImGui::TextColored(colors::Error, "There is no 'Songs' folder in this folder.");
+                }
+
+                ImGui::EndTabItem();
+            }
 
             // LOOKS
             if (ImGui::BeginTabItem("Looks")) {
