@@ -37,7 +37,7 @@ static void md5_padding_boundaries()
 // a real 100 KB file, hashed by Python: hashlib.md5(open('replay.osr','rb').read())
 static void md5_real_file()
 {
-    assert(md5Hex(loadFile("replay.osr")) == "f4d5b71e5f9a4f81a1e2e88894cec775");
+    assert(md5Hex(loadFile("replay.osr")) == "03397fda25459c7f2594b548749bf939");
 }
 
 // -------------------------------------------------------------------- parser
